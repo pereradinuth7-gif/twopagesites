@@ -141,39 +141,43 @@ function setupRevealAnimations() {
 }
 
 function setupFaqAccordion() {
-  const faqItems = document.querySelectorAll(".faq-item");
+  const faqButtons = document.querySelectorAll(".faq-button");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  faqItems.forEach((details) => {
-    const summary = details.querySelector("summary");
-    const answer = details.querySelector(":scope > p");
+  faqButtons.forEach((button) => {
+    const answerId = button.getAttribute("aria-controls");
+    const answer = answerId ? document.getElementById(answerId) : null;
 
-    if (!(summary instanceof HTMLElement) || !(answer instanceof HTMLElement)) {
+    if (!(answer instanceof HTMLElement)) {
       return;
     }
 
-    summary.addEventListener("click", (event) => {
-      event.preventDefault();
+    answer.hidden = true;
+    answer.style.height = "0px";
+    answer.style.opacity = "0";
 
-      if (details.dataset.animating === "true") {
+    button.addEventListener("click", () => {
+      if (answer.dataset.animating === "true") {
         return;
       }
 
-      const shouldOpen = !details.open;
+      const shouldOpen = button.getAttribute("aria-expanded") !== "true";
 
       if (reducedMotion.matches || typeof answer.animate !== "function") {
-        details.open = shouldOpen;
+        button.setAttribute("aria-expanded", String(shouldOpen));
+        answer.hidden = !shouldOpen;
         return;
       }
 
-      details.dataset.animating = "true";
+      answer.dataset.animating = "true";
       answer.style.overflow = "hidden";
 
       if (shouldOpen) {
-        details.open = true;
+        answer.hidden = false;
         const targetHeight = answer.scrollHeight;
         answer.style.height = "0px";
         answer.style.opacity = "0";
+        button.setAttribute("aria-expanded", "true");
 
         const animation = answer.animate(
           [
@@ -187,7 +191,7 @@ function setupFaqAccordion() {
           answer.style.removeProperty("height");
           answer.style.removeProperty("opacity");
           answer.style.removeProperty("overflow");
-          delete details.dataset.animating;
+          delete answer.dataset.animating;
         };
         return;
       }
@@ -205,11 +209,12 @@ function setupFaqAccordion() {
       );
 
       animation.onfinish = () => {
-        details.open = false;
+        button.setAttribute("aria-expanded", "false");
+        answer.hidden = true;
         answer.style.removeProperty("height");
         answer.style.removeProperty("opacity");
         answer.style.removeProperty("overflow");
-        delete details.dataset.animating;
+        delete answer.dataset.animating;
       };
     });
   });
