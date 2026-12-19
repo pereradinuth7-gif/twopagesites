@@ -134,6 +134,12 @@ svg {
 .brand-mark span {
   color: var(--gold);
 }
+.brand-logo {
+  width: 31px;
+  height: 31px;
+  display: block;
+  object-fit: contain;
+}
 .primary-navigation {
   display: flex;
   align-items: center;
